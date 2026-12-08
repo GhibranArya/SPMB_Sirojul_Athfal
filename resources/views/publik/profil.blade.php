@@ -53,7 +53,7 @@
                     <div class="section-badge-sm">KELEMBAGAAN</div>
                     <h2 class="section-title text-left">Analisis Letak Geografis</h2>
                     <p class="paragraph-text">
-                        SMP Islam Sirojul Athfal didirikan pada tahun 1991 dan mendapatkan ijin operasionalnya yang diterbitkan oleh Dinas Pendidikan Kabupaten Bogor pada tanggal 10 Juli 2001 dengan nomor 1855/I02.5/PR/2001. Sekolah ini berdiri untuk memenuhi aspirasi masyarakat sekitar yang menginginkan adanya sekolah jenjang SMP di sekitar.
+                        SMP Islam Sirojul Athfal didirikan pada tahun 1991 dan mendapatkan ijin operasionalnya yang diterbitkan oleh Dinas Pendidikan Kabupaten Bogor pada tanggal 10 Juli 2001 dengan nomor 1855/I02.5/PR/2001. Sekolah ini berdiri untuk memenuhi aspirasi masyarakat sekitar yang menginginkan adanya sekolah jenjang SMP di dekat tempat tinggal mereka.
                     </p>
                     <p class="paragraph-text">
                         Sebagai salah satu SMP swasta yang beralamat di Jl. KH. Muh Sanusi Kp. Lio Masjid RT 04/03 Desa Kedung Waringin Kecamatan Bojong Gede Kabupaten Bogor Provinsi Jawa Barat dengan NPSN 20200558 sudah turut serta menyelenggarakan layanan dan memajukan pendidikan Kabupaten Bogor selama 24 tahun dan sudah meluluskan 21 angkatan alumni.
@@ -102,7 +102,7 @@
                         <div class="timeline-icon"><i class="fa-solid fa-home" aria-hidden="true"></i></div>
                     </div>
                     <h4>Didirikan</h4>
-                    <p>SMP Islam Sirojul Athfal didirikan pada tahun 1991. Sekolah ini berdiri untuk memenuhi aspirasi masyarakat sekitar yang menginginkan adanya sekolah jenjang SMP di sekitar.</p>
+                    <p>SMP Islam Sirojul Athfal didirikan pada tahun 1991. Sekolah ini berdiri untuk memenuhi aspirasi masyarakat sekitar yang menginginkan adanya sekolah jenjang SMP di dekat tempat tinggal mereka.</p>
                     <div class="card-sub-badge"><i class="fa-solid fa-leaf" aria-hidden="true"></i> Kabupaten Bogor</div>
                 </div>
 

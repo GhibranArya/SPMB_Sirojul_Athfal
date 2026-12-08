@@ -83,7 +83,7 @@
                     Murid <span class="hl">Berakhlakul Karimah</span>, Berprestasi dan Mandiri
                 </h1>
                 <p class="hx-desc">
-                    SMP Islam Sirojul Athfal berada di lingkungan yang kondusif dan nyaman untuk belajar serta mengembangkan diri.
+                    Sirojul Athfal berada di lingkungan yang kondusif dan nyaman untuk belajar serta mengembangkan diri.
                 </p>
 
                 @if ($gelombang)
@@ -106,8 +106,7 @@
                 @endif
 
                 <div class="hx-actions">
-                    <a href="/login" class="btn btn-accent btn-lg">Daftar Sekarang <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-                    <!-- <a href="#ekstrakurikuler" class="btn btn-ghost-light btn-lg"><i class="fa-solid fa-book-open" aria-hidden="true"></i> Pelajari Program Kami</a> -->
+                    <a href="/register" class="btn btn-accent btn-lg">Daftar Sekarang <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                 </div>
             </div>
         </div>
@@ -163,7 +162,7 @@
                                 </div>
                             </div>
                             <div class="unit-col-act">
-                                <a href="/login" class="btn btn-primary">Daftar {{ $kode }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                                <a href="/register" class="btn btn-primary">Daftar {{ $kode }} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                                 <a href="/biaya-pendaftaran#{{ strtolower($kode) }}" class="unit-col-link"><i class="fa-solid fa-receipt" aria-hidden="true"></i> Gelombang &amp; Biaya</a>
                             </div>
                         </article>
@@ -267,7 +266,7 @@
                     </div>
                     <h3>Analisis <span>Letak Geografis</span></h3>
                     <p>
-                        SMP Islam Sirojul Athfal didirikan pada tahun 1991 dan mendapatkan ijin operasionalnya yang diterbitkan oleh Dinas Pendidikan Kabupaten Bogor pada tanggal 10 Juli 2001 dengan nomor 1855/I02.5/PR/2001. Sekolah ini berdiri untuk memenuhi aspirasi masyarakat sekitar yang menginginkan adanya sekolah jenjang SMP di sekitar.
+                        Sirojul Athfal didirikan pada tahun 1991 dan mendapatkan ijin operasionalnya yang diterbitkan oleh Dinas Pendidikan Kabupaten Bogor pada tanggal 10 Juli 2001 dengan nomor 1855/I02.5/PR/2001. Sekolah ini berdiri untuk memenuhi aspirasi masyarakat sekitar yang menginginkan adanya sekolah jenjang SMP di dekat tempat tinggal mereka.
                     </p>
                     <a href="/profil" class="link-more">Profil Sekolah <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                 </div>
@@ -283,7 +282,7 @@
                 <div class="section-badge-sm">
                     EKSTRAKURIKULER
                 </div>
-                <h2 class="section-title">Ekstrakurikuler <span>SMP Islam Sirojul Athfal</span></h2>
+                <h2 class="section-title">Ekstrakurikuler <span>{{ config('sekolah.nama') }}</span></h2>
                 <p class="section-desc">Kegiatan ekstrakurikuler yang dilaksanakan di luar jam belajar intrakurikuler di bawah bimbingan dan pengawasan satuan pendidikan.</p>
             </div>
 
@@ -334,7 +333,7 @@
                     PROGRAM UNGGULAN
                 </div>
                 <h2 class="section-title">Program <span>Unggulan Sekolah</span></h2>
-                <p class="section-desc">Seluruh warga SMP Islam Sirojul Athfal berkomitmen untuk menjaga budaya disiplin, tanggung jawab, sopan santun, kepedulian terhadap lingkungan, serta membangun karakter murid yang beriman, berakhlak mulia, mandiri, kreatif, dan bertanggung jawab sesuai dengan visi dan misi sekolah.</p>
+                <p class="section-desc">Seluruh warga {{ config('sekolah.nama') }} berkomitmen untuk menjaga budaya disiplin, tanggung jawab, sopan santun, kepedulian terhadap lingkungan, serta membangun karakter murid yang beriman, berakhlak mulia, mandiri, kreatif, dan bertanggung jawab sesuai dengan visi dan misi sekolah.</p>
             </div>
 
             <div class="keunggulan-grid">

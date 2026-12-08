@@ -66,8 +66,6 @@
         <div class="footer-bottom">
             <p>&copy; 2026 {{ config('sekolah.nama_yayasan') }}. All rights reserved.</p>
             <div class="footer-bottom-links">
-                <a href="#">Kebijakan Privasi</a>
-                <a href="#">Syarat & Ketentuan</a>
                 <a href="/login" style="color: var(--accent);">Portal Wali Murid</a>
             </div>
         </div>

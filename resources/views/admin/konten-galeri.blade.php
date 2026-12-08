@@ -46,7 +46,7 @@
 
 <div class="card" style="margin-top:20px">
     <h3>Panduan foto</h3>
-    <p class="sub" style="margin:0">Format JPG, PNG, atau WebP, maksimal 5 MB. Untuk latar hero gunakan foto <b>landscape</b> dengan lebar minimal 1280 px (disarankan 1600 px); foto yang lebih kecil atau berdiri (potret) tetap bisa tampil di galeri tetapi otomatis tidak dipakai sebagai latar hero agar tidak pecah. Pakai hanya foto kegiatan SMP Islam Sirojul Athfal.</p>
+    <p class="sub" style="margin:0">Format JPG, PNG, atau WebP, maksimal 5 MB. Untuk latar hero gunakan foto <b>landscape</b> dengan lebar minimal 1280 px (disarankan 1600 px); foto yang lebih kecil atau berdiri (potret) tetap bisa tampil di galeri tetapi otomatis tidak dipakai sebagai latar hero agar tidak pecah. Pakai hanya foto kegiatan {{ config('sekolah.unit.MI') }} dan {{ config('sekolah.unit.SMP') }}.</p>
 </div>
 
 <div class="modal {{ $errors->any() ? 'open' : '' }}" id="gform" role="dialog" aria-modal="true" aria-labelledby="g-title">

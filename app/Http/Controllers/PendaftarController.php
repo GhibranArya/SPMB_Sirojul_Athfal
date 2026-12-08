@@ -358,7 +358,7 @@ class PendaftarController extends Controller
             'status' => Pendaftaran::STATUS,
             'jenjang' => Jenjang::pluck('nama', 'kode')->all(),
             'jenisBerkas' => JenisBerkas::aktif($model->jenjang->kode)->map(fn ($j) => ['key' => $j->kode, 'nama' => $j->nama, 'wajib' => $j->wajib])->all(),
-            'tglLahir' => Carbon::parse($p['siswa']['tgl_lahir'])->locale('id')->translatedFormat('j F Y'),
+            'tglLahir' => $p['siswa']['tgl_lahir'] ? Carbon::parse($p['siswa']['tgl_lahir'])->locale('id')->translatedFormat('j F Y') : '-',
             'dicetak' => now()->locale('id')->translatedFormat('j F Y'),
         ])->setPaper('a4')->download('bukti-pendaftaran-'.$p['kode'].'.pdf');
     }
@@ -380,7 +380,7 @@ class PendaftarController extends Controller
             'g' => Gelombang::untukView($model->gelombang),
             'alamat' => ProfilYayasan::first()?->alamat ?: config('sekolah.nama_yayasan'),
             'jenisBerkas' => JenisBerkas::aktif($model->jenjang->kode)->where('wajib', true)->map(fn ($j) => ['nama' => $j->nama])->values()->all(),
-            'tglLahir' => Carbon::parse($p['siswa']['tgl_lahir'])->locale('id')->translatedFormat('j F Y'),
+            'tglLahir' => $p['siswa']['tgl_lahir'] ? Carbon::parse($p['siswa']['tgl_lahir'])->locale('id')->translatedFormat('j F Y') : '-',
             'dicetak' => now()->locale('id')->translatedFormat('j F Y'),
         ])->setPaper('a4')->download('bukti-diterima-'.$p['kode'].'.pdf');
     }
@@ -391,7 +391,10 @@ class PendaftarController extends Controller
         $gel = $data['model']?->gelombang ?? Gelombang::aktif();
 
         // Hasil tiap pendaftar hanya tampil di akunnya sendiri; tidak ada daftar publik agar yang belum diterima tidak melihat hasil orang lain.
-        return view('pendaftar.pengumuman', $data + ['terbit' => (bool) ($gel && $gel->hasilTerbit())]);
+        return view('pendaftar.pengumuman', $data + [
+            'terbit' => (bool) ($gel && $gel->hasilTerbit()),
+            'profil' => ProfilYayasan::first() ?? new ProfilYayasan,
+        ]);
     }
 
     /** Pratinjau/unduh berkas milik sendiri (admin memakai rute admin). */

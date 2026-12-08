@@ -55,7 +55,7 @@
             </h1>
             <p class="section-desc">Pendaftaran dibuka bergelombang. Pilih jenjang MI atau SMP, lalu daftar pada gelombang yang sedang dibuka.</p>
             <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:18px">
-                <a href="/login" class="btn btn-primary btn-lg"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Daftar {{ config('sekolah.spmb') }} Online</a>
+                <a href="/register" class="btn btn-primary btn-lg"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Daftar {{ config('sekolah.spmb') }} Online</a>
                 @if ($profil->whatsapp)
                     <a href="{{ $profil->waLink('Assalamualaikum, saya ingin bertanya tentang biaya '.config('sekolah.spmb').' '.config('sekolah.nama').'.') }}" target="_blank" rel="noopener" class="btn btn-outline-light btn-lg"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Tanya Admin: {{ $profil->whatsapp }}</a>
                 @endif

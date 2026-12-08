@@ -43,8 +43,12 @@
     <div class="card empty">
         <div class="ico"><i class="fa-solid fa-file-pen" aria-hidden="true"></i></div>
         <h3>Anda belum mengisi formulir</h3>
-        <p>Mulai dengan mengisi data calon siswa. Pendaftaran {{ $gelombang['nama'] }} TA {{ $gelombang['tahun_ajaran'] }} dibuka sampai {{ $gelombang['tutup'] }}.</p>
-        <a href="/pendaftar/form-data" class="btn btn-primary btn-lg">Mulai Isi Formulir <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        @if ($gelombang['ada'])
+            <p>Mulai dengan mengisi data calon siswa. Pendaftaran {{ $gelombang['nama'] }} TA {{ $gelombang['tahun_ajaran'] }} dibuka sampai {{ $gelombang['tutup'] }}.</p>
+            <a href="/pendaftar/form-data" class="btn btn-primary btn-lg">Mulai Isi Formulir <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        @else
+            <p>Saat ini belum ada gelombang pendaftaran yang aktif. Silakan pantau halaman beranda untuk jadwal gelombang berikutnya.</p>
+        @endif
     </div>
 @else
     <section class="hero-status">
@@ -134,7 +138,7 @@
     </div>
 @endif
 
-@if (! $pendaftaran)
+@if (! $pendaftaran && $gelombang['ada'])
     <div class="card" style="margin-top:20px">
         <h3>Jadwal penting</h3>
         <p class="sub">{{ $gelombang['nama'] }} · TA {{ $gelombang['tahun_ajaran'] }}</p>

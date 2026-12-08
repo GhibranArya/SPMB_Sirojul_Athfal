@@ -49,7 +49,7 @@
         </main>
 
         <footer class="auth-foot">
-            &copy; {{ date('Y') }} {{ config('sekolah.nama') }} &middot; <a href="#">Kebijakan Privasi</a> &middot; <a href="#">Syarat &amp; Ketentuan</a>
+            &copy; {{ date('Y') }} {{ config('sekolah.nama') }}
         </footer>
     </div>
 

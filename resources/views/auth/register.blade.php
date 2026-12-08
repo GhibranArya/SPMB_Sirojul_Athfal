@@ -81,7 +81,7 @@
         <div class="field {{ $errors->has('agree') ? 'has-error' : '' }}">
             <label class="check" for="agree">
                 <input type="checkbox" id="agree" name="agree" value="1" {{ old('agree') ? 'checked' : '' }}>
-                <span>Saya setuju data saya dan data calon siswa digunakan untuk proses {{ config('sekolah.spmb') }} sesuai <a href="#">Kebijakan Privasi</a>.</span>
+                <span>Saya setuju data saya dan data calon siswa digunakan untuk proses {{ config('sekolah.spmb') }}.</span>
             </label>
             @error('agree')
                 <div class="field-error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>{{ $message }}</div>

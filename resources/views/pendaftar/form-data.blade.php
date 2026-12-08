@@ -16,7 +16,7 @@
 
 <div class="page-title">
     <h1>Formulir Pendaftaran {{ config('sekolah.nama') }}</h1>
-    <p>{{ $gelombang['nama'] }} · TA {{ $gelombang['tahun_ajaran'] }} · ditutup {{ $gelombang['tutup'] }}</p>
+    <p>@if ($gelombang['ada']){{ $gelombang['nama'] }} · TA {{ $gelombang['tahun_ajaran'] }} · ditutup {{ $gelombang['tutup'] }}@else Belum ada gelombang pendaftaran aktif @endif</p>
 </div>
 
 @include('partials.pendaftar-terlewat')
@@ -149,7 +149,7 @@
             <div class="field {{ $err('setuju') ? 'has-error' : '' }}" style="margin:0">
                 <label class="check" for="setuju" style="font-weight:400">
                     <input type="checkbox" id="setuju" name="setuju" value="1" {{ old('setuju', $p ? ($p['terkirim'] ? 1 : 0) : 0) ? 'checked' : '' }}>
-                    <span>Saya menyatakan data di atas benar dan setuju data calon siswa digunakan untuk proses {{ config('sekolah.spmb') }} sesuai <a href="#">Kebijakan Privasi</a>.</span>
+                    <span>Saya menyatakan data di atas benar dan setuju data calon siswa digunakan untuk proses {{ config('sekolah.spmb') }}.</span>
                 </label>
                 @if ($err('setuju'))<div class="field-error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>{{ $err('setuju') }}</div>@endif
             </div>

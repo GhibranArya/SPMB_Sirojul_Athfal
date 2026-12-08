@@ -7,7 +7,7 @@
 
 <div class="page-title">
     <h1>Pengumuman Hasil Seleksi</h1>
-    <p>Hasil seleksi {{ $gelombang['nama'] }} · TA {{ $gelombang['tahun_ajaran'] }}</p>
+    <p>@if ($gelombang['ada']) Hasil seleksi {{ $gelombang['nama'] }} · TA {{ $gelombang['tahun_ajaran'] }} @else Belum ada gelombang pendaftaran yang aktif. @endif</p>
 </div>
 
 <div class="pd-grid">
@@ -16,13 +16,13 @@
             <div class="result win">
                 <div class="ico"><i class="fa-solid fa-check" aria-hidden="true"></i></div>
                 <h2>Alhamdulillah, {{ $pendaftaran['nama'] }} diterima</h2>
-                <p>Selamat bergabung di keluarga besar SMP Islam Sirojul Athfal.</p>
+                <p>Selamat bergabung di keluarga besar {{ config('sekolah.unit.'.$pendaftaran['jenjang'], config('sekolah.nama')) }}.</p>
             </div>
             <div class="card">
                 <h3>Langkah daftar ulang</h3>
                 <p class="sub">Lakukan pada {{ $gelombang['daftar_ulang'] }}.</p>
                 <ul class="todo">
-                    <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Datang ke SMP Islam Sirojul Athfal, Jl. KH. Muh Sanusi Kp. Lio Masjid RT 04/03 Desa Kedung Waringin Kecamatan Bojong Gede Kabupaten Bogor Provinsi Jawa Barat</li>
+                    <li><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Datang ke {{ config('sekolah.unit.'.$pendaftaran['jenjang'], config('sekolah.nama')) }}, {{ $profil->alamat ?: config('sekolah.nama_yayasan') }}</li>
                     <li><i class="fa-solid fa-print" aria-hidden="true"></i> Bawa cetakan bukti ini dan berkas asli untuk dicocokkan</li>
                     <li><i class="fa-solid fa-wallet" aria-hidden="true"></i> Selesaikan administrasi daftar ulang langsung di sekolah</li>
                 </ul>
@@ -74,10 +74,11 @@
                 <h2>{{ $terbit ? 'Tidak ada hasil untuk Anda' : 'Hasil belum diumumkan' }}</h2>
                 <p>
                     @if (! $pendaftaran) Anda belum mengisi formulir pendaftaran.
+                    @elseif (! $gelombang['ada']) Jadwal pengumuman belum tersedia.
                     @else Pengumuman dijadwalkan pada <b>{{ $gelombang['pengumuman'] }}</b>. Hasil hanya muncul setelah panitia mempublikasikannya.
                     @endif
                 </p>
-                @if (! $terbit)
+                @if (! $terbit && $gelombang['ada'])
                     <div class="countdown" aria-label="Hitung mundur pengumuman">
                         <div><b id="cd-d">0</b><span>Hari</span></div>
                         <div><b id="cd-h">0</b><span>Jam</span></div>
@@ -92,18 +93,25 @@
     </div>
 
     <aside class="pd-side">
-        <div class="card">
-            <h3>Jadwal</h3>
-            <p class="sub">{{ $gelombang['nama'] }} · TA {{ $gelombang['tahun_ajaran'] }}</p>
-            <div class="info-list">
-                <div><span>Pengumuman</span><b>{{ $gelombang['pengumuman'] }}</b></div>
-                <div><span>Daftar ulang</span><b>{{ $gelombang['daftar_ulang'] }}</b></div>
+        @if ($gelombang['ada'])
+            <div class="card">
+                <h3>Jadwal</h3>
+                <p class="sub">{{ $gelombang['nama'] }} · TA {{ $gelombang['tahun_ajaran'] }}</p>
+                <div class="info-list">
+                    <div><span>Pengumuman</span><b>{{ $gelombang['pengumuman'] }}</b></div>
+                    <div><span>Daftar ulang</span><b>{{ $gelombang['daftar_ulang'] }}</b></div>
+                </div>
             </div>
-        </div>
+        @endif
         <div class="card">
             <h3>Butuh bantuan?</h3>
             <p class="sub">Hubungi panitia {{ config('sekolah.spmb') }} pada hari kerja, 08.30–15.30 WIB.</p>
-            <a href="#" class="btn btn-outline-light w-100"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Chat Panitia</a>
+            @php $waLink = $profil->waLink('Assalamualaikum, saya ingin bertanya tentang hasil seleksi '.config('sekolah.spmb').' '.config('sekolah.nama').'.'); @endphp
+            @if ($waLink)
+                <a href="{{ $waLink }}" target="_blank" rel="noopener" class="btn btn-outline-light w-100"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i> Chat Panitia</a>
+            @else
+                <span class="sub" style="display:block;margin:0">Silakan hubungi panitia langsung di sekolah pada jam kerja.</span>
+            @endif
         </div>
     </aside>
 </div>

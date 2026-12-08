@@ -205,7 +205,7 @@
             </div>
 
             <div class="text-center">
-                <a href="/login" class="btn btn-accent btn-lg"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Formulir {{ config('sekolah.spmb') }} Online</a>
+                <a href="/register" class="btn btn-accent btn-lg"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Formulir {{ config('sekolah.spmb') }} Online</a>
                 <a href="/biaya-pendaftaran" class="btn btn-outline-light btn-lg" style="margin-left:8px"><i class="fa-solid fa-receipt" aria-hidden="true"></i> Gelombang &amp; Biaya</a>
             </div>
         </div>

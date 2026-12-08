@@ -26,7 +26,7 @@
     var rid = f.querySelector("[name=_id]"); if (rid) rid.value = baru ? "" : row.id;
     Array.prototype.forEach.call(f.elements, function (el) {
       if (!el.name || el.type === "file" || el.name === "_token" || el.name === "_method" || el.name === "_id") return;
-      if (el.type === "checkbox") { el.checked = baru ? el.defaultChecked : !!row[el.name]; return; }
+      if (el.type === "checkbox") { el.checked = baru ? false : !!row[el.name]; return; }
       if (!baru && row[el.name] !== undefined) el.value = row[el.name] == null ? "" : row[el.name];
     });
     var t = m.querySelector("[data-title]"); if (t) t.textContent = baru ? f.dataset.titleBaru : f.dataset.titleUbah;
