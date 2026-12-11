@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Berkas;
+use App\Models\BiayaGelombang;
 use App\Models\Gelombang;
 use App\Models\JenisBerkas;
 use App\Models\Jenjang;
@@ -53,9 +54,13 @@ class PendaftarController extends Controller
         return $p && $p->status === 'draft' && ! $p->gelombang->sedangDibuka();
     }
 
+    /**
+     * Draft yang terlewat, atau Perlu Perbaikan yang tersangkut karena pengumuman gelombangnya sudah terbit,
+     * boleh diteruskan ke gelombang aktif lain yang sedang dibuka (data, berkas, dan catatan perbaikan ikut terbawa).
+     */
     private function bolehLanjut(?Pendaftaran $p, ?Gelombang $aktif): bool
     {
-        return $this->terlewat($p) && $aktif && $aktif->id !== $p->gelombang_id && $aktif->sedangDibuka();
+        return ($this->terlewat($p) || $this->terkunciPengumuman($p)) && $aktif && $aktif->id !== $p->gelombang_id && $aktif->sedangDibuka();
     }
 
     /** Pengumuman gelombangnya sudah terbit, jadi pendaftaran yang belum final tidak boleh diubah lagi. */
@@ -100,7 +105,7 @@ class PendaftarController extends Controller
     {
         $data = $this->base($request);
 
-        return view('pendaftar.dashboard', $data + ['jenisBerkas' => JenisBerkas::aktif($data['model']?->jenjang->kode)]);
+        return view('pendaftar.dashboard', $data + ['jenisBerkas' => $data['model']?->jenisBerkas() ?? JenisBerkas::aktif()]);
     }
 
     // ---------------------------------------------------------------- Form data
@@ -226,9 +231,26 @@ class PendaftarController extends Controller
     public function uploadBerkas(Request $request)
     {
         $p = $this->pendaftaranSaya($request);
-        $jenis = JenisBerkas::aktif($p?->jenjang->kode)->map(fn ($j) => ['id' => $j->id, 'key' => $j->kode, 'nama' => $j->nama, 'wajib' => $j->wajib, 'icon' => $j->icon])->all();
+        $jenis = ($p?->jenisBerkas() ?? JenisBerkas::aktif())->map(fn ($j) => ['id' => $j->id, 'key' => $j->kode, 'nama' => $j->nama, 'wajib' => $j->wajib, 'icon' => $j->icon])->all();
 
-        return view('pendaftar.upload-berkas', $this->base($request) + ['jenisBerkas' => $jenis]);
+        return view('pendaftar.upload-berkas', $this->base($request) + ['jenisBerkas' => $jenis, 'bayar' => $this->infoBayar($p)]);
+    }
+
+    /** Info pembayaran untuk kotak bukti bayar: total, rincian, dan rekening tujuan (null bila tidak perlu bayar). */
+    private function infoBayar(?Pendaftaran $p): ?array
+    {
+        if (! $p || ! $p->terkirim() || ! $p->perluBayar()) {
+            return null;
+        }
+        $profil = ProfilYayasan::first() ?? new ProfilYayasan;
+
+        return [
+            'total' => BiayaGelombang::format($p->totalBiaya()),
+            'rincian' => $p->rincianBiaya()->map(fn ($b) => [$b->nama, $b->tampil()])->all(),
+            'bank' => $profil->bank_nama,
+            'rekening' => $profil->bank_rekening,
+            'atas_nama' => $profil->bank_atas_nama,
+        ];
     }
 
     public function simpanBerkas(Request $request, JenisBerkas $jenis): RedirectResponse
@@ -237,6 +259,9 @@ class PendaftarController extends Controller
 
         if (! $p || ! $p->terkirim()) {
             return redirect('/pendaftar/form-data')->with('error', 'Kirim formulir lebih dulu sebelum mengunggah berkas.');
+        }
+        if (! $p->jenisBerkas()->contains('id', $jenis->id)) {
+            return back()->with('error', $jenis->nama.' tidak diperlukan untuk pendaftaran Anda.');
         }
         if ($this->terlewat($p)) {
             return back()->with('error', $this->pesanTerlewat($p, Gelombang::aktif()));
@@ -310,11 +335,13 @@ class PendaftarController extends Controller
         $asal = $p->gelombang;
         $p->update(['gelombang_id' => $aktif->id]);
         $p->riwayat()->create([
-            'user_id' => $request->user()->id, 'status_lama' => 'draft', 'status_baru' => 'draft',
+            'user_id' => $request->user()->id, 'status_lama' => $p->status, 'status_baru' => $p->status,
             'keterangan' => 'Dilanjutkan dari '.$asal->nama.' ke '.$aktif->nama,
         ]);
 
-        return redirect('/pendaftar/dashboard')->with('status', 'Pendaftaran dilanjutkan di '.$aktif->nama.'. Lengkapi formulir dan berkas sebelum '.Gelombang::tglId($aktif->tgl_tutup).'.');
+        $langkah = $p->status === 'perbaikan' ? 'Perbaiki berkas sesuai catatan panitia lalu kirim perbaikan' : 'Lengkapi formulir dan berkas';
+
+        return redirect('/pendaftar/dashboard')->with('status', 'Pendaftaran dilanjutkan di '.$aktif->nama.'. '.$langkah.' sebelum '.Gelombang::tglId($aktif->tgl_tutup).'.');
     }
 
     /** Pendaftar selesai memperbaiki dan mengirim ulang untuk diperiksa. */
@@ -357,7 +384,7 @@ class PendaftarController extends Controller
             'g' => Gelombang::untukView($model->gelombang),
             'status' => Pendaftaran::STATUS,
             'jenjang' => Jenjang::pluck('nama', 'kode')->all(),
-            'jenisBerkas' => JenisBerkas::aktif($model->jenjang->kode)->map(fn ($j) => ['key' => $j->kode, 'nama' => $j->nama, 'wajib' => $j->wajib])->all(),
+            'jenisBerkas' => $model->jenisBerkas()->map(fn ($j) => ['key' => $j->kode, 'nama' => $j->nama, 'wajib' => $j->wajib])->all(),
             'tglLahir' => $p['siswa']['tgl_lahir'] ? Carbon::parse($p['siswa']['tgl_lahir'])->locale('id')->translatedFormat('j F Y') : '-',
             'dicetak' => now()->locale('id')->translatedFormat('j F Y'),
         ])->setPaper('a4')->download('bukti-pendaftaran-'.$p['kode'].'.pdf');
@@ -379,7 +406,7 @@ class PendaftarController extends Controller
             'ot' => $p['ortu'],
             'g' => Gelombang::untukView($model->gelombang),
             'alamat' => ProfilYayasan::first()?->alamat ?: config('sekolah.nama_yayasan'),
-            'jenisBerkas' => JenisBerkas::aktif($model->jenjang->kode)->where('wajib', true)->map(fn ($j) => ['nama' => $j->nama])->values()->all(),
+            'jenisBerkas' => $model->jenisBerkas()->where('wajib', true)->map(fn ($j) => ['nama' => $j->nama])->values()->all(),
             'tglLahir' => $p['siswa']['tgl_lahir'] ? Carbon::parse($p['siswa']['tgl_lahir'])->locale('id')->translatedFormat('j F Y') : '-',
             'dicetak' => now()->locale('id')->translatedFormat('j F Y'),
         ])->setPaper('a4')->download('bukti-diterima-'.$p['kode'].'.pdf');

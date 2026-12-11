@@ -160,4 +160,32 @@ class GelombangTutupTest extends TestCase
         $this->actingAs($admin)->get('/admin/hasil-seleksi')->assertOk()
             ->assertSee('tidak ikut')->assertSee('1 Menunggu Verifikasi')->assertSee('1 Draft (berkas belum lengkap)');
     }
+
+    public function test_perbaikan_tersangkut_setelah_pengumuman_bisa_lanjut_ke_gelombang_aktif(): void
+    {
+        $u = $this->peserta('perbaikan', 'fix@tutup.test');
+        $p = Pendaftaran::where('user_id', $u->id)->first();
+        $p->update(['catatan' => 'KK buram, unggah ulang']);
+        Pengumuman::create(['gelombang_id' => $this->lama->id, 'judul' => 'Hasil uji', 'published_at' => now()]);
+
+        // gelombang baru belum dibuka: terkunci, belum bisa lanjut
+        $this->actingAs($u)->get('/pendaftar/dashboard')->assertOk()->assertSee('tidak ikut seleksi')->assertDontSee('Lanjutkan di');
+        $this->actingAs($u)->post('/pendaftar/lanjutkan-gelombang')->assertSessionHas('error');
+
+        $this->bukaGelombangBaru();
+        $this->actingAs($u)->get('/pendaftar/dashboard')->assertOk()->assertSee('Lanjutkan di Gelombang Berikut Uji');
+        $this->actingAs($u)->post('/pendaftar/lanjutkan-gelombang')->assertRedirect('/pendaftar/dashboard');
+
+        $p->refresh();
+        $this->assertSame($this->baru->id, $p->gelombang_id);
+        $this->assertSame('perbaikan', $p->status, 'status dan catatan perbaikan ikut terbawa');
+        $this->assertSame('KK buram, unggah ulang', $p->catatan);
+        $this->assertSame('Dilanjutkan dari Gelombang Tutup Uji ke Gelombang Berikut Uji', $p->riwayat()->latest('id')->value('keterangan'));
+
+        // di gelombang baru berkas bisa diunggah lagi
+        Storage::fake();
+        $kk = JenisBerkas::where('kode', 'kk')->firstOrFail();
+        $this->actingAs($u)->post('/pendaftar/upload-berkas/'.$kk->id, ['berkas' => UploadedFile::fake()->create('kk.pdf', 100, 'application/pdf')])
+            ->assertSessionHasNoErrors()->assertSessionMissing('error');
+    }
 }

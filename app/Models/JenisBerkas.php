@@ -9,6 +9,9 @@ class JenisBerkas extends Model
 {
     protected $table = 'jenis_berkas';
 
+    /** Kode berkas bukti pembayaran (tampil paling akhir, beserta info rekening). */
+    public const BUKTI_BAYAR = 'bukti_bayar';
+
     protected $fillable = ['kode', 'nama', 'wajib', 'icon', 'urutan', 'is_aktif'];
 
     protected $casts = ['wajib' => 'boolean', 'is_aktif' => 'boolean'];

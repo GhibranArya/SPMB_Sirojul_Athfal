@@ -50,6 +50,34 @@
                         $st = $berkasStatus[$b['status']];
                         $canUpload = $bisaUbah && $b['status'] !== 'valid';
                     @endphp
+                    @if ($j['key'] === 'bukti_bayar' && $bayar)
+                        <div class="bayar-box" id="pembayaran">
+                            <div class="bayar-head">
+                                <div>
+                                    <span>Total biaya pendaftaran</span>
+                                    <b>{{ $bayar['total'] }}</b>
+                                </div>
+                                <div>
+                                    <span>Transfer ke rekening</span>
+                                    @if ($bayar['rekening'])
+                                        <b>{{ $bayar['bank'] }} {{ $bayar['rekening'] }}</b>
+                                        <small>a.n. {{ $bayar['atas_nama'] }}</small>
+                                    @else
+                                        <b>Hubungi panitia</b>
+                                    @endif
+                                </div>
+                            </div>
+                            <details>
+                                <summary>Lihat rincian biaya</summary>
+                                <ul>
+                                    @foreach ($bayar['rincian'] as [$nama, $nominal])
+                                        <li><span>{{ $nama }}</span><b>{{ $nominal }}</b></li>
+                                    @endforeach
+                                </ul>
+                            </details>
+                            <p>Setelah transfer, unggah foto struk atau tangkapan layar bukti transfer di bawah ini. Pastikan nominal dan tanggal terlihat jelas.</p>
+                        </div>
+                    @endif
                     <div class="up-item {{ $b['status'] === 'ditolak' ? 'bad' : ($b['status'] === 'valid' ? 'ok' : '') }}">
                         <div class="ico"><i class="fa-solid {{ $j['icon'] }}" aria-hidden="true"></i></div>
                         <div>

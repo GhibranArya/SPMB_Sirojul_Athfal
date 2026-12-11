@@ -180,6 +180,18 @@ textarea.form-control { min-height: 90px; resize: vertical; }
 .up-item.ok { border-color: #BFE3CD; }
 .up-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 .up-actions input[type=file] { display: none; }
+/* Info pembayaran di atas kartu Bukti Pembayaran */
+.bayar-box { border: 1px dashed var(--accent); background: var(--paper); border-radius: 8px; padding: 16px; font-size: 0.9rem; margin-top: 6px; }
+.bayar-head { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.bayar-head span { display: block; color: var(--gray-500); font-size: 0.8rem; }
+.bayar-head b { display: block; font-family: var(--font-display); font-size: 1.15rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.bayar-head small { color: var(--gray-700); }
+.bayar-box details { margin-top: 12px; }
+.bayar-box summary { cursor: pointer; color: var(--primary); font-weight: 600; }
+.bayar-box ul { list-style: none; padding: 0; margin: 8px 0 0; }
+.bayar-box li { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.bayar-box li b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bayar-box p { margin: 12px 0 0; color: var(--gray-700); }
 .guide { display: grid; gap: 8px; font-size: 0.86rem; }
 .guide li { display: flex; gap: 10px; }
 .guide i { color: var(--accent); margin-top: 3px; }
@@ -314,6 +326,7 @@ textarea.form-control { min-height: 90px; resize: vertical; }
   .kv dd { margin-bottom: 8px; }
   .up-item { grid-template-columns: 40px 1fr; }
   .up-item .up-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .bayar-head { grid-template-columns: 1fr; gap: 10px; }
   .user-chip .who { display: none; }
   .hero-status { padding: 22px; }
   .stepper { font-size: 0.7rem; }
@@ -400,3 +413,4 @@ textarea.form-control { min-height: 90px; resize: vertical; }
   .result h2 { font-size: 1.5rem; }
   .countdown div { min-width: 56px; padding: 8px 10px; }
 }
+.step .step-tgl { display: block; font-size: 0.72rem; font-weight: 500; color: var(--gray-500); margin-top: 2px; font-variant-numeric: tabular-nums; }

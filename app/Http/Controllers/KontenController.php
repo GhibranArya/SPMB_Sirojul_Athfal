@@ -78,7 +78,12 @@ class KontenController extends Controller
             'tiktok' => ['nullable', 'url', 'starts_with:https://', 'max:255'],
             'facebook' => ['nullable', 'url', 'starts_with:https://', 'max:255'],
             'youtube' => ['nullable', 'url', 'starts_with:https://', 'max:255'],
+            'bank_nama' => ['nullable', 'string', 'max:60'],
+            'bank_rekening' => ['nullable', 'string', 'max:30', 'regex:/^[0-9\-\s]+$/'],
+            'bank_atas_nama' => ['nullable', 'required_with:bank_rekening', 'string', 'max:100'],
         ], [
+            'bank_rekening.regex' => 'Nomor rekening hanya boleh berisi angka.',
+            'bank_atas_nama.required_with' => 'Isi nama pemilik rekening.',
             'required' => 'Kolom ini wajib diisi.',
             'regex' => 'Hanya angka, spasi, +, - dan tanda kurung.',
             'email.email' => 'Format email belum benar.',

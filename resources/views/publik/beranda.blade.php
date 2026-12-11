@@ -92,6 +92,12 @@
                             <dt><i class="fa-solid fa-calendar-check" aria-hidden="true"></i> Pendaftaran</dt>
                             <dd>{{ $tgl($gelombang->tgl_buka) }} – {{ $tgl($gelombang->tgl_tutup) }}</dd>
                         </div>
+                        @if ($gelombang->tgl_seleksi_mulai)
+                            <div>
+                                <dt><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Seleksi</dt>
+                                <dd>{{ $gelombang->jadwalSeleksi('j F Y') }}</dd>
+                            </div>
+                        @endif
                         <div>
                             <dt><i class="fa-solid fa-bullhorn" aria-hidden="true"></i> Pengumuman</dt>
                             <dd>{{ $tgl($gelombang->tgl_pengumuman) }}</dd>
@@ -198,6 +204,7 @@
                         <div class="gb-periode">{{ $periode }}</div>
                         <dl>
                             <div><dt>Pendaftaran</dt><dd>{{ $tgl($g->tgl_buka) }} – {{ $tgl($g->tgl_tutup) }}</dd></div>
+                            @if ($g->tgl_seleksi_mulai)<div><dt>Seleksi</dt><dd>{{ $g->jadwalSeleksi('j F Y') }}</dd></div>@endif
                             <div><dt>Pengumuman</dt><dd>{{ $tgl($g->tgl_pengumuman) }}</dd></div>
                         </dl>
                         <a href="/biaya-pendaftaran#gelombang-{{ $g->id }}" class="gb-detail">Lihat detail &amp; biaya <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>

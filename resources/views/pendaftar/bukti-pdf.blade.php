@@ -63,6 +63,7 @@
         <tr><td class="k">Gelombang</td><td class="v">{{ $p['gelombang'] }}</td></tr>
         <tr><td class="k">Tanggal formulir dikirim</td><td class="v">{{ $p['tgl_kirim'] }}</td></tr>
         <tr><td class="k">Status saat dicetak</td><td class="v">{{ $status[$p['status']][0] }}</td></tr>
+        <tr><td class="k">Jadwal seleksi</td><td class="v">{{ $g['seleksi'] }}@if ($g['ket_seleksi'])<br>{{ $g['ket_seleksi'] }}@endif</td></tr>
         <tr><td class="k">Pengumuman hasil</td><td class="v">{{ $g['pengumuman'] }}</td></tr>
         <tr><td class="k">Daftar ulang</td><td class="v">{{ $g['daftar_ulang'] }}</td></tr>
     </table>

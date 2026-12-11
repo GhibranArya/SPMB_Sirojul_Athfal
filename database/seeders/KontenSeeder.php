@@ -36,6 +36,10 @@ class KontenSeeder extends Seeder
             ]),
             'alamat' => 'Jl. KH. Muh Sanusi Kp. Lio Masjid RT 04/03 Desa Kedung Waringin Kecamatan Bojong Gede Kabupaten Bogor Provinsi Jawa Barat',
             'npsn' => '20200558',
+            // Rekening pembayaran: DATA CONTOH, ganti di admin > Profil & Kontak sebelum dipakai.
+            'bank_nama' => 'BSI',
+            'bank_rekening' => '1234567890',
+            'bank_atas_nama' => 'Yayasan Sirojul Athfal',
         ];
         foreach ($awal as $kolom => $nilai) {
             if (blank($profil->{$kolom})) {

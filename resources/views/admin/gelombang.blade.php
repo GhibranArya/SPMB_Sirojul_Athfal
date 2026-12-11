@@ -22,7 +22,7 @@
     <table class="tbl">
         <thead>
             <tr>
-                <th>Gelombang</th><th>Periode</th><th>Pengumuman</th>
+                <th>Gelombang</th><th>Periode</th><th>Seleksi</th><th>Pengumuman</th>
                 <th>Kuota</th>
                 <th class="num">Pendaftar</th><th>Status</th><th></th>
             </tr>
@@ -32,6 +32,7 @@
                 <tr>
                     <td class="nm"><b>{{ $g['nama'] }}</b><small>TA {{ $g['ta'] }}</small></td>
                     <td>{{ $tgl($g['buka']) }} – {{ $tgl($g['tutup']) }}</td>
+                    <td>{{ $g['seleksi'] }}</td>
                     <td>{{ $tgl($g['pengumuman']) }}</td>
                     <td>{{ implode(' / ', $g['kuota']) }}</td>
                     <td class="num">{{ $g['pendaftar'] }}</td>
@@ -78,6 +79,9 @@
                     <div class="field"><label for="g-ta">Tahun ajaran</label><input class="form-control" id="g-ta" name="tahun_ajaran" value="{{ old('tahun_ajaran') }}" placeholder="2026/2027" required></div>
                     <div class="field"><label for="g-buka">Tanggal buka</label><input class="form-control" type="date" id="g-buka" name="tgl_buka" value="{{ old('tgl_buka') }}" required></div>
                     <div class="field"><label for="g-tutup">Tanggal tutup</label><input class="form-control" type="date" id="g-tutup" name="tgl_tutup" value="{{ old('tgl_tutup') }}" required></div>
+                    <div class="field"><label for="g-sm">Seleksi mulai</label><input class="form-control" type="date" id="g-sm" name="tgl_seleksi_mulai" value="{{ old('tgl_seleksi_mulai') }}"></div>
+                    <div class="field"><label for="g-ss">Seleksi selesai <small>(kosongkan bila 1 hari)</small></label><input class="form-control" type="date" id="g-ss" name="tgl_seleksi_selesai" value="{{ old('tgl_seleksi_selesai') }}"></div>
+                    <div class="field full"><label for="g-ks">Keterangan seleksi</label><textarea class="form-control" id="g-ks" name="keterangan_seleksi" rows="2" maxlength="500" placeholder="Mis. pukul 08.00 di gedung sekolah; tes baca tulis Al-Qur'an dan wawancara. Bawa alat tulis.">{{ old('keterangan_seleksi') }}</textarea></div>
                     <div class="field full"><label for="g-pengumuman">Tanggal pengumuman</label><input class="form-control" type="date" id="g-pengumuman" name="tgl_pengumuman" value="{{ old('tgl_pengumuman') }}" required></div>
                     <div class="field"><label for="g-um">Daftar ulang mulai</label><input class="form-control" type="date" id="g-um" name="daftar_ulang_mulai" value="{{ old('daftar_ulang_mulai') }}"></div>
                     <div class="field"><label for="g-us">Daftar ulang selesai</label><input class="form-control" type="date" id="g-us" name="daftar_ulang_selesai" value="{{ old('daftar_ulang_selesai') }}"></div>
@@ -120,7 +124,8 @@
         document.getElementById('g-id').value = baru ? '' : g.id;
         var set = function (id, v) { document.getElementById(id).value = v == null ? '' : v; };
         set('g-nama', g && g.nama); set('g-ta', g && g.ta); set('g-buka', g && g.buka); set('g-tutup', g && g.tutup);
-        set('g-pengumuman', g && g.pengumuman); set('g-um', g && g.ulang_mulai); set('g-us', g && g.ulang_selesai);
+        set('g-pengumuman', g && g.pengumuman);
+        set('g-sm', g && g.seleksi_mulai); set('g-ss', g && g.seleksi_selesai); set('g-ks', g && g.ket_seleksi); set('g-um', g && g.ulang_mulai); set('g-us', g && g.ulang_selesai);
         @foreach ($jenjang as $kode => $nama)
         set('g-k-{{ $kode }}', g ? g.kuota['{{ $kode }}'] : 0);
         isiBiaya(document.getElementById('g-b-{{ $kode }}'), g ? g.biaya['{{ $kode }}'] : [{}]);

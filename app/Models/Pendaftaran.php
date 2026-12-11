@@ -102,7 +102,34 @@ class Pendaftaran extends Model
     /** Berkas wajib untuk jenjang pendaftar ini. */
     public function berkasWajib()
     {
-        return JenisBerkas::aktif($this->jenjang->kode)->where('wajib', true);
+        return $this->jenisBerkas()->where('wajib', true);
+    }
+
+    /** Jenis berkas yang diminta dari pendaftar ini: sesuai jenjang, dan bukti bayar hanya bila ada biaya. */
+    public function jenisBerkas()
+    {
+        $jenis = JenisBerkas::aktif($this->jenjang->kode);
+
+        return $this->perluBayar() ? $jenis : $jenis->reject(fn ($j) => $j->kode === JenisBerkas::BUKTI_BAYAR)->values();
+    }
+
+    /** Rincian biaya gelombang + jenjang pendaftar ini. */
+    public function rincianBiaya()
+    {
+        return BiayaGelombang::where('gelombang_id', $this->gelombang_id)->where('jenjang_id', $this->jenjang_id)
+            ->orderBy('urutan')->orderBy('id')->get();
+    }
+
+    /** Jumlah yang harus dibayar (baris Gratis bernilai null, tidak ikut dihitung). */
+    public function totalBiaya(): int
+    {
+        return (int) $this->rincianBiaya()->sum('nominal');
+    }
+
+    /** Wajib mengunggah bukti pembayaran bila ada biaya yang harus dibayar (semua Gratis atau rincian kosong = tidak perlu). */
+    public function perluBayar(): bool
+    {
+        return $this->totalBiaya() > 0;
     }
 
     /**

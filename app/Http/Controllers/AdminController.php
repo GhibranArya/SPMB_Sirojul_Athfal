@@ -61,7 +61,7 @@ class AdminController extends Controller
 
         $list = $rows->map(function (Pendaftaran $p) {
             $byJenis = $p->berkas->keyBy('jenis_berkas_id');
-            $jenisAktif = JenisBerkas::aktif($p->jenjang->kode); // berkas yang berlaku untuk jenjang pendaftar
+            $jenisAktif = $p->jenisBerkas(); // berkas yang berlaku untuk pendaftar ini (jenjang + bukti bayar)
             $idWajib = $jenisAktif->where('wajib', true)->pluck('id');
 
             return [
@@ -230,6 +230,8 @@ class AdminController extends Controller
                 'id' => $g->id, 'nama' => $g->nama, 'ta' => $g->tahun_ajaran,
                 'buka' => $g->tgl_buka->toDateString(), 'tutup' => $g->tgl_tutup->toDateString(),
                 'pengumuman' => $g->tgl_pengumuman->toDateString(),
+                'seleksi_mulai' => $g->tgl_seleksi_mulai?->toDateString(), 'seleksi_selesai' => $g->tgl_seleksi_selesai?->toDateString(),
+                'ket_seleksi' => $g->keterangan_seleksi, 'seleksi' => $g->jadwalSeleksi(),
                 'ulang_mulai' => $g->daftar_ulang_mulai?->toDateString(), 'ulang_selesai' => $g->daftar_ulang_selesai?->toDateString(),
                 'aktif' => $g->is_aktif, 'dibuka' => $g->sedangDibuka(), 'jadwal' => $g->tgl_buka->isFuture(),
                 'pendaftar' => $g->terkirim_count,
@@ -248,6 +250,9 @@ class AdminController extends Controller
             'tgl_buka' => ['required', 'date'],
             'tgl_tutup' => ['required', 'date', 'after_or_equal:tgl_buka'],
             'tgl_pengumuman' => ['required', 'date', 'after:tgl_tutup'],
+            'tgl_seleksi_mulai' => ['nullable', 'date', 'after_or_equal:tgl_buka', 'before_or_equal:tgl_pengumuman'],
+            'tgl_seleksi_selesai' => ['exclude_without:tgl_seleksi_mulai', 'nullable', 'date', 'after_or_equal:tgl_seleksi_mulai', 'before_or_equal:tgl_pengumuman'],
+            'keterangan_seleksi' => ['nullable', 'string', 'max:500'],
             'daftar_ulang_mulai' => ['nullable', 'date', 'after_or_equal:tgl_pengumuman'],
             'daftar_ulang_selesai' => ['nullable', 'date', 'after_or_equal:daftar_ulang_mulai'],
             'kuota' => ['required', 'array'],
@@ -263,6 +268,10 @@ class AdminController extends Controller
             'tahun_ajaran.regex' => 'Format tahun ajaran: 2026/2027.',
             'tgl_tutup.after_or_equal' => 'Tanggal tutup tidak boleh sebelum tanggal buka.',
             'tgl_pengumuman.after' => 'Tanggal pengumuman harus setelah pendaftaran ditutup.',
+            'tgl_seleksi_mulai.after_or_equal' => 'Tanggal seleksi tidak boleh sebelum pendaftaran dibuka.',
+            'tgl_seleksi_mulai.before_or_equal' => 'Tanggal seleksi tidak boleh setelah tanggal pengumuman.',
+            'tgl_seleksi_selesai.after_or_equal' => 'Tanggal selesai seleksi tidak boleh sebelum tanggal mulai.',
+            'tgl_seleksi_selesai.before_or_equal' => 'Tanggal selesai seleksi tidak boleh setelah tanggal pengumuman.',
             'biaya.*.*.nominal.integer' => 'Nominal biaya harus berupa angka tanpa titik atau huruf.',
             'biaya.*.*.nominal.min' => 'Nominal biaya minimal 1. Untuk biaya tanpa bayar, centang Gratis.',
         ]);
@@ -294,6 +303,9 @@ class AdminController extends Controller
             $g->fill([
                 'nama' => $d['nama'], 'tahun_ajaran' => $d['tahun_ajaran'], 'tgl_buka' => $d['tgl_buka'],
                 'tgl_tutup' => $d['tgl_tutup'], 'tgl_pengumuman' => $d['tgl_pengumuman'],
+                'tgl_seleksi_mulai' => $d['tgl_seleksi_mulai'] ?? null,
+                'tgl_seleksi_selesai' => $d['tgl_seleksi_selesai'] ?? null, // diabaikan bila tanggal mulai kosong
+                'keterangan_seleksi' => $d['keterangan_seleksi'] ?? null,
                 'daftar_ulang_mulai' => $d['daftar_ulang_mulai'] ?? null, 'daftar_ulang_selesai' => $d['daftar_ulang_selesai'] ?? null,
                 'is_aktif' => $aktif,
             ])->save();

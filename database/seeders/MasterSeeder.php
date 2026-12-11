@@ -20,13 +20,14 @@ class MasterSeeder extends Seeder
             $jenjang[$kode] = Jenjang::updateOrCreate(['kode' => $kode], ['nama' => $nama, 'deskripsi' => $desk]);
         }
 
-        // Berkas: KK, Akta, KTP ayah dan ibu untuk semua jenjang; Ijazah/SKL tambahan khusus SMP.
+        // Berkas: KK, Akta, KTP ayah dan ibu untuk semua jenjang; Ijazah/SKL tambahan khusus SMP; bukti pembayaran paling akhir.
         foreach ([
             ['kk', 'Kartu Keluarga (KK)', null, 'fa-people-roof'],
             ['akta', 'Akta Kelahiran', null, 'fa-file-lines'],
             ['ktp_ayah', 'KTP Ayah', null, 'fa-id-card'],
             ['ktp_ibu', 'KTP Ibu', null, 'fa-id-card'],
             ['ijazah', 'Ijazah Terakhir / SKL', 'SMP', 'fa-graduation-cap'],
+            ['bukti_bayar', 'Bukti Pembayaran', null, 'fa-receipt'],
         ] as $i => [$kode, $nama, $untuk, $icon]) {
             JenisBerkas::updateOrCreate(['kode' => $kode], [
                 'nama' => $nama, 'jenjang' => $untuk, 'wajib' => true, 'icon' => $icon, 'urutan' => $i + 1, 'is_aktif' => true,

@@ -5,18 +5,20 @@
 @section('content')
 @php
     $s = $pendaftaran['status'] ?? null;
-    // index langkah aktif: 0 Akun, 1 Form, 2 Berkas, 3 Verifikasi, 4 Pengumuman
+    // index langkah aktif: 0 Akun, 1 Form, 2 Berkas, 3 Verifikasi, 4 Seleksi, 5 Pengumuman
     $now = match (true) {
         $s === null, ! ($pendaftaran['terkirim'] ?? false) => 1,
         $s === 'draft' => 2,
         in_array($s, ['menunggu', 'perbaikan'], true) => 3,
-        $s === 'terverifikasi' => 4,
-        default => 5,
+        $s === 'terverifikasi' => 4, // menunggu seleksi (hasil yang belum terbit juga tampil terverifikasi)
+        default => 6,
     };
     $terkirim = $pendaftaran['terkirim'] ?? false;
     $kata = preg_split('/\s+/', trim($authUser->name));
     $panggil = count($kata) > 1 ? $kata[1] : $kata[0];
-    $steps = ['Akun', 'Form Data', 'Berkas', 'Verifikasi', 'Pengumuman'];
+    $steps = ['Akun', 'Form Data', 'Berkas', 'Verifikasi', 'Seleksi', 'Pengumuman'];
+    // tanggal kecil di bawah langkah Seleksi dan Pengumuman, mis. "15 Des"
+    $tglLangkah = [4 => $gelombang['seleksi'], 5 => $gelombang['pengumuman']];
     $berkas = $pendaftaran['berkas'] ?? [];
 @endphp
 
@@ -76,12 +78,13 @@
         <div>
             <div class="card">
                 <h3>Tahapan pendaftaran</h3>
-                <p class="sub">Anda berada di tahap <b>{{ $steps[min($now, 4)] }}</b>.</p>
+                <p class="sub">Anda berada di tahap <b>{{ $steps[min($now, 5)] }}</b>.</p>
                 <div class="stepper">
                     @foreach ($steps as $i => $label)
                         <div class="step {{ $i < $now ? 'done' : ($i === $now ? 'now' : '') }}">
                             <span class="dot">@if ($i < $now)<i class="fa-solid fa-check" aria-hidden="true"></i>@else{{ $i + 1 }}@endif</span>
                             {{ $label }}
+                            @if (isset($tglLangkah[$i]) && $tglLangkah[$i] !== '-')<small class="step-tgl">{{ preg_replace('/ \d{4}/', '', $tglLangkah[$i]) }}</small>@endif
                         </div>
                     @endforeach
                 </div>
@@ -119,9 +122,11 @@
                 <p class="sub">{{ $gelombang['nama'] }} · TA {{ $gelombang['tahun_ajaran'] }}</p>
                 <div class="info-list">
                     <div><span>Pendaftaran ditutup</span><b>{{ $gelombang['tutup'] }}</b></div>
+                    <div><span>Seleksi</span><b>{{ $gelombang['seleksi'] }}</b></div>
                     <div><span>Pengumuman hasil</span><b>{{ $gelombang['pengumuman'] }}</b></div>
                     <div><span>Daftar ulang</span><b>{{ $gelombang['daftar_ulang'] }}</b></div>
                 </div>
+                @if ($gelombang['ket_seleksi'])<p class="sub" style="margin:10px 0 0"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> <b>Seleksi:</b> {{ $gelombang['ket_seleksi'] }}</p>@endif
             </div>
             <div class="card">
                 <h3>Riwayat status</h3>
@@ -145,9 +150,11 @@
         <div class="info-list">
             <div><span>Pendaftaran dibuka</span><b>{{ $gelombang['buka'] }}</b></div>
             <div><span>Pendaftaran ditutup</span><b>{{ $gelombang['tutup'] }}</b></div>
+            <div><span>Seleksi</span><b>{{ $gelombang['seleksi'] }}</b></div>
             <div><span>Pengumuman hasil</span><b>{{ $gelombang['pengumuman'] }}</b></div>
             <div><span>Daftar ulang</span><b>{{ $gelombang['daftar_ulang'] }}</b></div>
         </div>
+        @if ($gelombang['ket_seleksi'])<p class="sub" style="margin:10px 0 0"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> <b>Seleksi:</b> {{ $gelombang['ket_seleksi'] }}</p>@endif
     </div>
 @endif
 @endsection

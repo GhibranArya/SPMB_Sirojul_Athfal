@@ -12,12 +12,15 @@ class Gelombang extends Model
 
     protected $fillable = [
         'nama', 'tahun_ajaran', 'tgl_buka', 'tgl_tutup', 'tgl_pengumuman',
+        'tgl_seleksi_mulai', 'tgl_seleksi_selesai', 'keterangan_seleksi',
         'daftar_ulang_mulai', 'daftar_ulang_selesai', 'is_aktif',
     ];
 
     protected $casts = [
         'tgl_buka' => 'date',
         'tgl_tutup' => 'date',
+        'tgl_seleksi_mulai' => 'date',
+        'tgl_seleksi_selesai' => 'date',
         'tgl_pengumuman' => 'date',
         'daftar_ulang_mulai' => 'date',
         'daftar_ulang_selesai' => 'date',
@@ -89,7 +92,8 @@ class Gelombang extends Model
         if (! $g) {
             return [
                 'nama' => '-', 'tahun_ajaran' => '-', 'buka' => '-', 'tutup' => '-', 'pengumuman' => '-',
-                'pengumuman_iso' => now()->toIso8601String(), 'daftar_ulang' => '-', 'dibuka' => false, 'ada' => false,
+                'pengumuman_iso' => now()->toIso8601String(), 'daftar_ulang' => '-', 'seleksi' => '-', 'ket_seleksi' => null,
+                'dibuka' => false, 'ada' => false,
             ];
         }
 
@@ -107,8 +111,24 @@ class Gelombang extends Model
             'pengumuman' => $f($g->tgl_pengumuman),
             'pengumuman_iso' => $g->tgl_pengumuman->copy()->setTime(8, 0)->toIso8601String(),
             'daftar_ulang' => $ulang,
+            'seleksi' => $g->jadwalSeleksi(),
+            'ket_seleksi' => $g->keterangan_seleksi,
             'dibuka' => $g->sedangDibuka(),
         ];
+    }
+
+    /** Rentang tanggal seleksi, mis. "15 Des 2026" atau "15 – 16 Des 2026"; "Menyusul" bila belum ditentukan panitia. */
+    public function jadwalSeleksi(string $format = 'j M Y'): string
+    {
+        if (! $this->tgl_seleksi_mulai) {
+            return 'Menyusul';
+        }
+        $f = fn ($d) => $d->copy()->locale('id')->translatedFormat($format);
+        $selesai = $this->tgl_seleksi_selesai;
+
+        return $selesai && ! $selesai->equalTo($this->tgl_seleksi_mulai)
+            ? $f($this->tgl_seleksi_mulai).' – '.$f($selesai)
+            : $f($this->tgl_seleksi_mulai);
     }
 
     /** Hasil seleksi boleh dilihat pendaftar/publik hanya setelah pengumuman diterbitkan (BR-07). */

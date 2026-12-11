@@ -71,6 +71,20 @@
     </div>
 
     <div class="card">
+        <div class="form-section">Rekening pembayaran</div>
+        <p class="sub">Ditampilkan kepada pendaftar di halaman Upload Berkas, di atas kolom Bukti Pembayaran.</p>
+        <div class="form-grid">
+            @foreach (['bank_nama' => ['Nama bank', 'BSI', 'off'], 'bank_rekening' => ['Nomor rekening', '1234567890', 'off'], 'bank_atas_nama' => ['Atas nama', 'Yayasan Sirojul Athfal', 'off']] as $kolom => [$label, $contoh, $ac])
+                <div class="field {{ $kolom === 'bank_atas_nama' ? 'full' : '' }} {{ $errors->has($kolom) ? 'has-error' : '' }}">
+                    <label for="{{ $kolom }}">{{ $label }}</label>
+                    <input class="form-control" id="{{ $kolom }}" name="{{ $kolom }}" value="{{ old($kolom, $profil->{$kolom}) }}" placeholder="{{ $contoh }}" autocomplete="{{ $ac }}" @if ($kolom === 'bank_rekening') inputmode="numeric" @endif>
+                    @error($kolom)<div class="field-error"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>{{ $message }}</div>@enderror
+                </div>
+            @endforeach
+        </div>
+    </div>
+
+    <div class="card">
         <div class="form-section">Media sosial</div>
         <p class="sub">Tempel alamat lengkap akun (diawali <code>https://</code>). Hanya akun yang diisi yang tampil sebagai ikon di footer situs.</p>
         <div class="form-grid">
