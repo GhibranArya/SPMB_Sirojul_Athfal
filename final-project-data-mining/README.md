@@ -30,25 +30,40 @@
 - FP-Growth (support 1,5%, confidence 0,5): 226 aturan; kemiripan antarsegmen rendah (Jaccard ≤ 0,21); 100% aturan tetap lift > 1 di periode uji.
 - 60 Champions sudah "telat" lebih dari 2× siklus belanjanya (nilai historis £926 ribu): daftar prioritas retensi.
 
-## Cara menjalankan ulang
+## Cara membuka dan menjalankan notebook di Jupyter
 
-```bash
-pip install pandas numpy scikit-learn matplotlib mlxtend nbformat nbconvert ipykernel
+1. Unduh seluruh folder `final-project-data-mining/`, jangan hanya file `.ipynb`-nya. Notebook menyimpan gambar ke `../outputs/` dan data dashboard ke `../dashboard/`, jadi struktur foldernya harus tetap sama.
+2. Pasang library (cukup sekali):
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. Buka Jupyter dari folder `notebook/`:
+
+   ```bash
+   cd notebook
+   jupyter notebook FP_DataMining_OnlineRetailII.ipynb
+   ```
+
+4. Pilih menu **Kernel → Restart & Run All** (di JupyterLab: **Run → Restart Kernel and Run All Cells**). Proses selesai sekitar 30 detik sampai 2 menit.
+
+**Dataset.** Jika `data/online_retail_II.csv` belum ada, sel pertama di Fase 2 akan mengunduhnya otomatis (±95 MB, perlu internet). Kalau mau mengunduh sendiri dari Kaggle ("Online Retail II UCI"), simpan file CSV-nya sebagai `data/online_retail_II.csv`. Kalau yang Anda dapat file Excel asli dari UCI (dua sheet), gabungkan dulu:
+
+```python
+import pandas as pd
+x = pd.read_excel("online_retail_II.xlsx", sheet_name=None)
+pd.concat(x.values()).to_csv("data/online_retail_II.csv", index=False)
 ```
 
-```bash
-cd notebook && python build_notebook.py
-```
+**Setelah notebook dijalankan ulang**, perbarui dashboard dengan:
 
 ```bash
-jupyter nbconvert --to notebook --execute --inplace FP_DataMining_OnlineRetailII.ipynb
+cd ../dashboard
+python build_dashboard.py
 ```
 
-```bash
-cd ../dashboard && python build_dashboard.py
-```
-
-Dataset (`data/online_retail_II.csv`, ±95 MB) tidak ikut disimpan di git. Notebook akan mengunduhnya otomatis bila belum ada. Bisa juga diunduh manual dari Kaggle/UCI ("Online Retail II") lalu disimpan sebagai `data/online_retail_II.csv` (gabungan dua sheet Excel, kolom `Customer ID` tetap seperti aslinya). Seluruh proses acak memakai `random_state=42`; waktu eksekusi ±30 detik.
+Notebook sudah tersimpan beserta output-nya, jadi hasil, tabel, dan grafik langsung terlihat begitu file dibuka, tanpa perlu dijalankan ulang. Seluruh proses acak memakai `random_state=42`, sehingga angka hasil jalan ulang sama dengan yang ada di artikel.
 
 ## Yang masih harus Anda kerjakan sendiri
 

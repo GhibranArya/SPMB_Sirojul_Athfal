@@ -56,6 +56,14 @@ from sklearn.cluster import KMeans
 from sklearn.metrics import (silhouette_score, davies_bouldin_score,
                              calinski_harabasz_score, adjusted_rand_score)
 from mlxtend.frequent_patterns import fpgrowth, association_rules
+import inspect
+
+def make_rules(fi, n_trans, min_lift=1.0):
+    # mlxtend 0.23.2 mewajibkan num_itemsets; versi lain tidak -> isi hanya bila parameternya ada
+    kw = dict(metric="lift", min_threshold=min_lift)
+    if "num_itemsets" in inspect.signature(association_rules).parameters:
+        kw["num_itemsets"] = n_trans
+    return association_rules(fi, **kw)
 
 pd.set_option("display.max_columns", 50)
 pd.set_option("display.width", 160)
@@ -428,7 +436,7 @@ grid = []
 for s, b in baskets.items():
     for ms in [0.01, 0.015, 0.02, 0.03]:
         fi = fpgrowth(b, min_support=ms, use_colnames=True)
-        r = association_rules(fi, metric="lift", min_threshold=1.0) if len(fi) else pd.DataFrame()
+        r = make_rules(fi, len(b)) if len(fi) else pd.DataFrame()
         for mc in [0.3, 0.5, 0.7]:
             grid.append({"Segmen": s, "min_support": ms, "min_conf": mc,
                          "Aturan": int((r.confidence >= mc).sum()) if len(r) else 0})
@@ -461,7 +469,7 @@ fs = lambda x: ", ".join(sorted(x))
 all_rules = []
 for s, b in baskets.items():
     fi = fpgrowth(b, min_support=MIN_SUP, use_colnames=True)
-    r = association_rules(fi, metric="lift", min_threshold=1.0)
+    r = make_rules(fi, len(b))
     r = r[r.confidence >= MIN_CONF].copy()
     r["Segmen"] = s
     all_rules.append(r)
@@ -527,7 +535,7 @@ for s in ORDER:
     fi = fpgrowth(btr, min_support=MIN_SUP, use_colnames=True)
     if len(fi) == 0:
         continue
-    r = association_rules(fi, metric="lift", min_threshold=1.0); r = r[r.confidence >= MIN_CONF]
+    r = make_rules(fi, len(btr)); r = r[r.confidence >= MIN_CONF]
     if len(r) == 0:
         val_rows.append({"Segmen": s, "Aturan latih": 0}); continue
     e = pd.concat([r[["support", "confidence", "lift"]], eval_rules(r, bte)], axis=1); e["Segmen"] = s
