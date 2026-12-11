@@ -1,0 +1,3 @@
+,Silhouette (ruang masing-masing),Ukuran klaster,Klaster terbesar (% pelanggan)
+Tanpa log (z-score saja),0.5897313305409158,3830 / 1980 / 38 / 4,65.44771018455229
+Dengan log1p + z-score,0.36524374992165404,2054 / 1468 / 1220 / 1110,35.09911141490089

@@ -1,0 +1,5 @@
+,Champions,Aktif Potensial,Berisiko Churn,Hibernasi
+Champions,1.0,0.08,0.17,0.02
+Aktif Potensial,0.08,1.0,0.18,0.15
+Berisiko Churn,0.17,0.18,1.0,0.21
+Hibernasi,0.02,0.15,0.21,1.0

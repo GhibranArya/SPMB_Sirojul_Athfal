@@ -1,0 +1,5 @@
+Segmen,Pelanggan,% Pelanggan,Recency_median,Frequency_median,Monetary_median,Monetary_total,% Pendapatan,AOV_median,ItemPerFaktur_median,Keragaman_median,Tenure_median,Interval_median,TingkatRetur_rata2,Porsi_UK
+Champions,1110,18.968,15.0,13.0,5117.68,12217512.16,71.579,363.321,19.426,168.0,681.0,43.536,0.02,0.91
+Aktif Potensial,1220,20.848,23.0,3.0,707.665,1002636.17,5.874,252.647,18.0,43.0,212.0,111.0,0.013,0.906
+Berisiko Churn,1468,25.085,157.0,5.0,1580.42,3150628.18,18.459,320.738,18.0,69.0,621.0,87.0,0.022,0.899
+Hibernasi,2054,35.099,398.0,1.0,291.43,697806.21,4.088,204.25,14.0,18.0,444.0,101.0,0.019,0.925

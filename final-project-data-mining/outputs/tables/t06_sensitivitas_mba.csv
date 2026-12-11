@@ -1,0 +1,17 @@
+Segmen,min_support,0.3,0.5,0.7
+Champions,0.01,1092.0,513.0,104.0
+Champions,0.015,302.0,140.0,16.0
+Champions,0.02,101.0,38.0,2.0
+Champions,0.03,24.0,13.0,0.0
+Aktif Potensial,0.01,253.0,112.0,32.0
+Aktif Potensial,0.015,76.0,39.0,11.0
+Aktif Potensial,0.02,16.0,12.0,4.0
+Aktif Potensial,0.03,2.0,2.0,1.0
+Berisiko Churn,0.01,366.0,178.0,48.0
+Berisiko Churn,0.015,99.0,39.0,14.0
+Berisiko Churn,0.02,29.0,10.0,3.0
+Berisiko Churn,0.03,1.0,1.0,1.0
+Hibernasi,0.01,98.0,43.0,14.0
+Hibernasi,0.015,22.0,8.0,3.0
+Hibernasi,0.02,3.0,2.0,0.0
+Hibernasi,0.03,1.0,1.0,0.0

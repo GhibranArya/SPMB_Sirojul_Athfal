@@ -1,0 +1,7 @@
+Langkah,Baris tersisa,Baris terbuang
+Data mentah,1067371,0
+Hapus duplikat persis,1033036,34335
+"Hapus kode non-produk (POST, M, fee, test, voucher)",1027216,5820
+Hapus baris tanpa CustomerID,794225,232991
+Pisahkan faktur pembatalan,776639,17586
+Hapus Quantity/Price <= 0,776579,60

@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Customer Intelligence — Online Retail II</title>
+<style>
+.viz-root{color-scheme:light;
+  --surface-0:#f6f6f4;--surface-1:#ffffff;--border:#e3e3e0;--grid:#ececec;
+  --text-primary:#191919;--text-secondary:#666666;
+  --s-champions:#257de0;--s-aktif:#00b894;--s-risiko:#f47230;--s-hibernasi:#f2a600;
+  --critical:#d42a2b;--accent:#257de0}
+:root[data-theme="dark"] .viz-root{color-scheme:dark;
+  --surface-0:#111111;--surface-1:#191919;--border:#2e2e2e;--grid:#2a2a2a;
+  --text-primary:#efefef;--text-secondary:#9c9c9c;
+  --s-champions:#338ced;--s-aktif:#00a888;--s-risiko:#e76624;--s-hibernasi:#d28e05;--accent:#338ced}
+@media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .viz-root{color-scheme:dark;
+  --surface-0:#111111;--surface-1:#191919;--border:#2e2e2e;--grid:#2a2a2a;
+  --text-primary:#efefef;--text-secondary:#9c9c9c;
+  --s-champions:#338ced;--s-aktif:#00a888;--s-risiko:#e76624;--s-hibernasi:#d28e05;--accent:#338ced}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;line-height:1.45}
+.viz-root{background:var(--surface-0);color:var(--text-primary);min-height:100vh;padding:20px clamp(12px,3vw,32px) 40px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:16px}
+h1{font-size:20px;margin:0 0 2px}
+.sub{color:var(--text-secondary);font-size:13px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input,button{font:inherit;color:var(--text-primary);background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:16px;min-width:0}
+.card h2{font-size:15px;margin:0 0 4px}
+.card .note{color:var(--text-secondary);font-size:12px;margin:0 0 12px}
+.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}.span-3{grid-column:span 3}
+@media (max-width:960px){.span-8,.span-6,.span-4{grid-column:span 12}.span-3{grid-column:span 6}}
+.kpi .label{color:var(--text-secondary);font-size:12px}
+.kpi .value{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}
+.kpi .hint{color:var(--text-secondary);font-size:12px}
+.segcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.seg{border:1px solid var(--border);border-radius:10px;padding:12px;cursor:pointer;background:var(--surface-1)}
+.seg[aria-pressed="true"]{outline:2px solid var(--accent);outline-offset:1px}
+.seg .name{display:flex;align-items:center;gap:8px;font-weight:650}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.seg dl{display:grid;grid-template-columns:auto auto;gap:2px 10px;margin:8px 0 0;font-size:12px}
+.seg dt{color:var(--text-secondary)}.seg dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text-secondary);margin-bottom:6px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+svg text{fill:var(--text-secondary);font-size:11px}
+.tip{position:fixed;pointer-events:none;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.12);display:none;z-index:10;min-width:150px}
+.tip b{display:block;margin-bottom:4px}
+.tip .row{display:flex;justify-content:space-between;gap:12px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--text-secondary);font-weight:600;position:sticky;top:0;background:var(--surface-1);cursor:pointer;user-select:none}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{max-height:360px;overflow:auto}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}
+.flag{color:var(--critical);font-weight:600;white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:var(--accent);opacity:.8}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.plan .p{border:1px solid var(--border);border-radius:10px;padding:12px}
+.plan h3{font-size:14px;margin:0 0 6px;display:flex;gap:8px;align-items:center}
+.plan p{margin:4px 0;font-size:12.5px}.plan .k{color:var(--text-secondary)}
+footer{margin-top:20px;color:var(--text-secondary);font-size:12px}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<header>
+  <div>
+    <h1>Dashboard Customer Intelligence — Online Retail II</h1>
+    <div class="sub">Segmentasi RFM (K-Means) + rekomendasi bundling (FP-Growth) · data s.d. <span id="snap"></span></div>
+  </div>
+  <div class="controls">
+    <label for="segSel" class="sub">Segmen</label>
+    <select id="segSel"><option value="">Semua segmen</option></select>
+    <button id="themeBtn" type="button" aria-label="Ganti tema terang/gelap">Tema</button>
+  </div>
+</header>
+
+<div class="grid">
+  <div class="card span-3 kpi"><div class="label">Pelanggan</div><div class="value" id="kCust"></div><div class="hint" id="kCustH"></div></div>
+  <div class="card span-3 kpi"><div class="label">Pendapatan historis</div><div class="value" id="kRev"></div><div class="hint" id="kRevH"></div></div>
+  <div class="card span-3 kpi"><div class="label">Pelanggan prioritas retensi</div><div class="value" id="kRisk"></div><div class="hint">Champions telat &gt; 2× siklus + Berisiko Churn bernilai ≥ median</div></div>
+  <div class="card span-3 kpi"><div class="label">Kualitas model</div><div class="value" id="kModel"></div><div class="hint" id="kModelH"></div></div>
+
+  <div class="card span-12">
+    <h2>Segmentasi pelanggan</h2>
+    <p class="note">Klik kartu untuk memfilter seluruh dashboard. Angka RFM adalah median per segmen.</p>
+    <div class="segcards" id="segCards"></div>
+  </div>
+
+  <div class="card span-8">
+    <h2>Pendapatan bulanan per segmen</h2>
+    <p class="note">Arahkan kursor ke grafik untuk melihat nilai tiap bulan.</p>
+    <div class="legend" id="trendLegend"></div>
+    <div id="trend"></div>
+  </div>
+  <div class="card span-4">
+    <h2>Porsi pelanggan vs pendapatan</h2>
+    <p class="note">Abu = % pelanggan, warna = % pendapatan.</p>
+    <div id="share"></div>
+  </div>
+
+  <div class="card span-6">
+    <h2>Pelanggan berisiko churn (prioritas)</h2>
+    <p class="note">Rasio telat = Recency ÷ rata-rata jarak belanja pelanggan itu sendiri. &gt; 2 berarti sudah melewatkan dua siklus.</p>
+    <div class="controls" style="margin-bottom:8px"><input id="custQ" placeholder="Cari CustomerID / negara" aria-label="Cari pelanggan"><span class="sub" id="custN"></span></div>
+    <div class="scroll"><table id="custT"></table></div>
+  </div>
+  <div class="card span-6">
+    <h2>Rekomendasi bundling</h2>
+    <p class="note">Aturan asosiasi per segmen (support ≥ <span id="ms"></span>, confidence ≥ <span id="mc"></span>, lift &gt; 1). Ketik nama produk untuk melihat produk yang sering dibeli bersamanya.</p>
+    <div class="controls" style="margin-bottom:8px"><input id="ruleQ" placeholder="mis. teacup, lunch box, candles" aria-label="Cari produk" style="min-width:220px"><span class="sub" id="ruleN"></span></div>
+    <div class="scroll"><table id="ruleT"></table></div>
+  </div>
+
+  <div class="card span-12">
+    <h2>Action plan per segmen</h2>
+    <div class="plan" id="plan"></div>
+  </div>
+</div>
+<footer>Sumber data: Online Retail II (UCI Machine Learning Repository / Kaggle), 1 Des 2009 – 9 Des 2011. Dibuat untuk Final Project Data Mining.</footer>
+<div class="tip" id="tip" role="tooltip"></div>
+</div>
+
+<script>
+const D = /*__DATA__*/null;
+const SEGVAR = {"Champions":"--s-champions","Aktif Potensial":"--s-aktif","Berisiko Churn":"--s-risiko","Hibernasi":"--s-hibernasi"};
+const css = v => getComputedStyle(document.querySelector('.viz-root')).getPropertyValue(v).trim();
+const col = s => css(SEGVAR[s]);
+const fmt = (n,d=0) => Number(n).toLocaleString('id-ID',{maximumFractionDigits:d,minimumFractionDigits:d});
+const gbp = n => '£' + (n>=1e6 ? fmt(n/1e6,2)+' jt' : n>=1e3 ? fmt(n/1e3,1)+' rb' : fmt(n));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const title = s => s.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+let SEL = '';
+const tip = document.getElementById('tip');
+function showTip(e, html){tip.innerHTML = html; tip.style.display='block';
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = e.clientX + 14, y = e.clientY + 14;
+  if (x + w > innerWidth - 8) x = e.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = e.clientY - h - 14;
+  tip.style.left = x+'px'; tip.style.top = y+'px';}
+const hideTip = () => tip.style.display='none';
+
+document.getElementById('snap').textContent = D.meta.snapshot;
+document.getElementById('ms').textContent = (D.meta.min_support*100).toLocaleString('id-ID')+'%';
+document.getElementById('mc').textContent = D.meta.min_conf.toLocaleString('id-ID');
+const segSel = document.getElementById('segSel');
+D.segments.forEach(s => segSel.insertAdjacentHTML('beforeend', `<option>${s}</option>`));
+segSel.onchange = () => {SEL = segSel.value; render();};
+document.getElementById('themeBtn').onclick = () => {
+  const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  r.dataset.theme = dark ? 'light' : 'dark'; render();};
+
+const prof = Object.fromEntries(D.profile.map(p => [p.Segmen, p]));
+const custs = D.customers;
+const medRisk = (() => {const v = custs.filter(c=>c.Segmen==='Berisiko Churn').map(c=>c.Monetary).sort((a,b)=>a-b); return v[Math.floor(v.length/2)];})();
+custs.forEach(c => {
+  c.prioritas = (c.Segmen==='Champions' && c.RasioTelat>2 && c.Frequency>=3) || (c.Segmen==='Berisiko Churn' && c.Monetary>=medRisk);
+});
+
+function kpis(){
+  const segs = SEL ? [SEL] : D.segments;
+  const n = segs.reduce((a,s)=>a+prof[s].Pelanggan,0), rev = segs.reduce((a,s)=>a+prof[s].Monetary_total,0);
+  const pr = custs.filter(c => c.prioritas && (!SEL || c.Segmen===SEL));
+  document.getElementById('kCust').textContent = fmt(n);
+  document.getElementById('kCustH').textContent = SEL ? `${fmt(n/D.meta.n_customers*100,1)}% dari semua pelanggan` : `${D.segments.length} segmen`;
+  document.getElementById('kRev').textContent = gbp(rev);
+  document.getElementById('kRevH').textContent = `${fmt(rev/D.meta.revenue*100,1)}% dari total`;
+  document.getElementById('kRisk').textContent = fmt(pr.length);
+  document.getElementById('kModel').textContent = 'k = ' + D.meta.k;
+  document.getElementById('kModelH').textContent = `silhouette ${fmt(D.meta.silhouette,3)} · ARI bootstrap ${fmt(D.meta.ari,2)}`;
+}
+
+function segCards(){
+  const el = document.getElementById('segCards'); el.innerHTML='';
+  D.segments.forEach(s => {
+    const p = prof[s];
+    const b = document.createElement('div'); b.className='seg'; b.tabIndex=0; b.setAttribute('role','button');
+    b.setAttribute('aria-pressed', SEL===s);
+    b.innerHTML = `<div class="name"><span class="dot" style="background:${col(s)}"></span>${s}</div>
+      <dl><dt>Pelanggan</dt><dd>${fmt(p.Pelanggan)} (${fmt(p['% Pelanggan'],1)}%)</dd>
+      <dt>Pendapatan</dt><dd>${gbp(p.Monetary_total)} (${fmt(p['% Pendapatan'],1)}%)</dd>
+      <dt>Recency</dt><dd>${fmt(p.Recency_median)} hari</dd>
+      <dt>Frequency</dt><dd>${fmt(p.Frequency_median)} faktur</dd>
+      <dt>Monetary</dt><dd>${gbp(p.Monetary_median)}</dd>
+      <dt>Jarak belanja</dt><dd>${fmt(p.Interval_median)} hari</dd></dl>`;
+    const go = () => {SEL = SEL===s ? '' : s; segSel.value = SEL; render();};
+    b.onclick = go; b.onkeydown = e => {if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};
+    el.appendChild(b);
+  });
+}
+
+function trend(){
+  const el = document.getElementById('trend'), W = el.clientWidth || 600, H = 260, m = {l:70,r:12,t:8,b:26};
+  const months = D.monthly.months, segs = SEL ? [SEL] : D.segments;
+  const max = Math.max(...segs.flatMap(s => D.monthly[s])) * 1.08;
+  const x = i => m.l + i*(W-m.l-m.r)/(months.length-1), y = v => H-m.b - v/max*(H-m.t-m.b);
+  let g = '';
+  const ticks = 4; for (let i=0;i<=ticks;i++){const v=max*i/ticks; g += `<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${css('--grid')}"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${gbp(v)}</text>`;}
+  months.forEach((mo,i) => { if (i%3===0) g += `<text x="${x(i)}" y="${H-6}" text-anchor="middle">${mo}</text>`; });
+  segs.forEach(s => { const pts = D.monthly[s].map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+    g += `<polyline points="${pts}" fill="none" stroke="${col(s)}" stroke-width="2" stroke-linejoin="round"/>`; });
+  g += `<line id="xh" y1="${m.t}" y2="${H-m.b}" stroke="${css('--text-secondary')}" stroke-dasharray="3 3" style="display:none"/>`;
+  g += `<g id="dots"></g><rect x="${m.l}" y="0" width="${W-m.l-m.r}" height="${H}" fill="transparent" id="hit"/>`;
+  el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Grafik garis pendapatan bulanan per segmen">${g}</svg>`;
+  document.getElementById('trendLegend').innerHTML = segs.map(s=>`<span><i class="dot" style="background:${col(s)}"></i>${s}</span>`).join('');
+  const hit = el.querySelector('#hit'), xh = el.querySelector('#xh'), dots = el.querySelector('#dots');
+  hit.onmousemove = e => { const r = hit.getBoundingClientRect(); const i = Math.max(0,Math.min(months.length-1, Math.round((e.clientX-r.left)/(r.width)*(months.length-1))));
+    xh.setAttribute('x1',x(i)); xh.setAttribute('x2',x(i)); xh.style.display='';
+    dots.innerHTML = segs.map(s=>`<circle cx="${x(i)}" cy="${y(D.monthly[s][i])}" r="4.5" fill="${col(s)}" stroke="${css('--surface-1')}" stroke-width="2"/>`).join('');
+    showTip(e, `<b>${months[i]}</b>` + segs.map(s=>`<div class="row"><span class="tag"><i class="dot" style="background:${col(s)}"></i>${s}</span><span>${gbp(D.monthly[s][i])}</span></div>`).join('')); };
+  hit.onmouseleave = () => {xh.style.display='none'; dots.innerHTML=''; hideTip();};
+}
+
+function share(){
+  const el = document.getElementById('share'), W = el.clientWidth || 300, rowH = 54, H = D.segments.length*rowH + 10, lw = 110;
+  let g = '';
+  D.segments.forEach((s,i) => { const p = prof[s], y0 = i*rowH + 6, bw = W-lw-48;
+    const op = !SEL || SEL===s ? 1 : .3;
+    g += `<g opacity="${op}"><text x="0" y="${y0+20}" style="fill:${css('--text-primary')}">${s}</text>
+      <rect x="${lw}" y="${y0}" width="${Math.max(2,p['% Pelanggan']/80*bw)}" height="16" rx="3" fill="#b8b8b8"/>
+      <text x="${lw+p['% Pelanggan']/80*bw+5}" y="${y0+12}">${fmt(p['% Pelanggan'],0)}%</text>
+      <rect x="${lw}" y="${y0+20}" width="${Math.max(2,p['% Pendapatan']/80*bw)}" height="16" rx="3" fill="${col(s)}"/>
+      <text x="${lw+p['% Pendapatan']/80*bw+5}" y="${y0+32}" style="fill:${css('--text-primary')};font-weight:600">${fmt(p['% Pendapatan'],0)}%</text></g>`; });
+  el.innerHTML = `<svg width="${W}" height="${H}" role="img" aria-label="Porsi pelanggan dan pendapatan per segmen">${g}</svg>`;
+}
+
+let custSort = {k:'Monetary', d:-1};
+function custTable(){
+  const q = document.getElementById('custQ').value.trim().toLowerCase();
+  let rows = custs.filter(c => c.prioritas && (!SEL || c.Segmen===SEL) && (!q || String(c.CustomerID).includes(q) || c.Country.toLowerCase().includes(q)));
+  rows.sort((a,b) => ((a[custSort.k]??-1) > (b[custSort.k]??-1) ? 1 : -1) * custSort.d);
+  document.getElementById('custN').textContent = `${fmt(rows.length)} pelanggan`;
+  const cols = [['CustomerID','ID',0],['Segmen','Segmen',0],['Recency','Recency (hari)',1],['Frequency','Faktur',1],['Monetary','Monetary',1],['RasioTelat','Rasio telat',1],['Country','Negara',0]];
+  const th = cols.map(([k,l,n]) => `<th class="${n?'num':''}" data-k="${k}" aria-sort="${custSort.k===k?(custSort.d>0?'ascending':'descending'):'none'}">${l}${custSort.k===k?(custSort.d>0?' ▲':' ▼'):''}</th>`).join('');
+  const td = rows.slice(0,300).map(c => `<tr><td>${c.CustomerID}</td><td><span class="tag"><i class="dot" style="background:${col(c.Segmen)}"></i>${c.Segmen}</span></td>
+    <td class="num">${fmt(c.Recency)}</td><td class="num">${fmt(c.Frequency)}</td><td class="num">${gbp(c.Monetary)}</td>
+    <td class="num">${c.RasioTelat==null?'–':(c.RasioTelat>2?`<span class="flag">⚠ ${fmt(c.RasioTelat,1)}</span>`:fmt(c.RasioTelat,1))}</td><td>${esc(c.Country)}</td></tr>`).join('');
+  const t = document.getElementById('custT'); t.innerHTML = `<thead><tr>${th}</tr></thead><tbody>${td}</tbody>`;
+  t.querySelectorAll('th').forEach(h => h.onclick = () => {const k=h.dataset.k; custSort = {k, d: custSort.k===k ? -custSort.d : -1}; custTable();});
+}
+
+function ruleTable(){
+  const q = document.getElementById('ruleQ').value.trim().toLowerCase();
+  const seen = new Set();
+  let rows = D.rules.filter(r => (!SEL || r.Segmen===SEL) && (!q || r.Anteseden.toLowerCase().includes(q)));
+  rows = rows.sort((a,b)=>b.lift-a.lift).filter(r => {const k = r.Segmen+'|'+r.Anteseden+'|'+r.Konsekuen; if(seen.has(k)) return false; seen.add(k); return true;});
+  document.getElementById('ruleN').textContent = `${fmt(rows.length)} aturan`;
+  const maxL = Math.max(...D.rules.map(r=>r.lift));
+  const td = rows.slice(0,200).map(r => `<tr><td><span class="tag"><i class="dot" style="background:${col(r.Segmen)}"></i></span></td>
+    <td>${esc(title(r.Anteseden))}</td><td>→ <b>${esc(title(r.Konsekuen))}</b></td>
+    <td class="num">${fmt(r.confidence*100,0)}%</td><td class="num" style="min-width:90px">${fmt(r.lift,1)}<div class="bar" style="width:${r.lift/maxL*100}%;background:${col(r.Segmen)}"></div></td></tr>`).join('');
+  document.getElementById('ruleT').innerHTML = `<thead><tr><th aria-label="Segmen"></th><th>Jika membeli</th><th>Tawarkan</th><th class="num">Confidence</th><th class="num">Lift</th></tr></thead><tbody>${td}</tbody>`;
+}
+
+function plan(){
+  document.getElementById('plan').innerHTML = D.plan.filter(p => !SEL || p.Segmen===SEL).map(p => `<div class="p">
+    <h3><span class="dot" style="background:${col(p.Segmen)}"></span>${p.Segmen}</h3>
+    <p><span class="k">Tujuan:</span> ${esc(p.Tujuan)}</p><p><span class="k">Tindakan:</span> ${esc(p.Tindakan)}</p>
+    <p><span class="k">Bundling:</span> ${esc(p['Bundling (dari aturan)'])}</p><p><span class="k">KPI:</span> ${esc(p.KPI)}</p></div>`).join('');
+}
+
+document.getElementById('custQ').oninput = custTable;
+document.getElementById('ruleQ').oninput = ruleTable;
+function render(){kpis(); segCards(); trend(); share(); custTable(); ruleTable(); plan();}
+let rt; addEventListener('resize', () => {clearTimeout(rt); rt = setTimeout(() => {trend(); share();}, 150);});
+render();
+</script>
+</body>
+</html>

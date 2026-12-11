@@ -1,0 +1,5 @@
+Segmen,Faktur latih,Faktur uji,Aturan latih,% tetap lift>1,"% tetap conf>=0,5",Median conf latih,Median conf uji
+Champions,10422,11627,149,100.0,76.51,0.58,0.56
+Aktif Potensial,849,2782,71,100.0,67.61,0.65,0.55
+Berisiko Churn,4984,3009,43,100.0,65.12,0.58,0.56
+Hibernasi,1937,984,11,100.0,81.82,0.63,0.6
